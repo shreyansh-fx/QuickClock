@@ -1,0 +1,26 @@
+# .NET build, restore and publish output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Pp]ublish/
+TestResults/
+*.exe
+*.pdb
+*.binlog
+
+# Local IDE and user settings
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.rsuser
+*.sln.docstates
+*.pubxml.user
+
+# Local configuration and Windows metadata
+.env
+.env.*
+!.env.example
+Thumbs.db
+Desktop.ini
