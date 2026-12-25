@@ -31,7 +31,8 @@ public partial class MainWindow : Window
     private const int WS_EX_TRANSPARENT = 0x20;
     private readonly DotClock clock;
     private readonly System.Windows.Media.Brush originalGlass;
-    private ClockStyle? activeStyle;
+    private readonly System.Windows.Media.Brush originalRim;
+    private bool useArtwork;
     private bool requestedVisible;
     private bool exiting;
 
@@ -45,6 +46,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         originalGlass = Glass.Background;
+        originalRim = Glass.BorderBrush;
         this.preview = preview;
         settings = preview ? new() : ClockSettings.Load();
         clock = new DotClock(ClockDots);
@@ -185,24 +187,12 @@ public partial class MainWindow : Window
     }
     private void ApplyStyle()
     {
-        var style = ClockStyle.Find(settings.Theme);
-        if (activeStyle != style)
-        {
-            activeStyle = style;
-            Glass.Background = style == ClockStyle.All[0] ? originalGlass : style.Background;
-            TimeText.Foreground = style.Foreground;
-            TimeText.FontWeight = style.Weight;
-            DateText.Foreground = Period.Foreground = style.Foreground;
-            DateText.Opacity = Period.Opacity = 0.84;
-            Indicator.Fill = style.Highlight;
-            Indicator.Effect = new System.Windows.Media.Effects.DropShadowEffect
-            {
-                Color = style.Highlight.Color, ShadowDepth = 0, BlurRadius = 10, Opacity = 1
-            };
-            clock.SetColors(style);
-            SetFrame((double)GetValue(ProgressProperty));
-        }
-
+        useArtwork = ClockStyle.Find(settings.Theme) != ClockStyle.All[0] || settings.Font == "Seven Segment";
+        Glass.Background = useArtwork ? System.Windows.Media.Brushes.Transparent : originalGlass;
+        Glass.BorderBrush = useArtwork ? System.Windows.Media.Brushes.Transparent : originalRim;
+        ClockContent.Visibility = useArtwork ? Visibility.Collapsed : Visibility.Visible;
+        Artwork.Visibility = useArtwork ? Visibility.Visible : Visibility.Collapsed;
+        SetFrame((double)GetValue(ProgressProperty));
         DateText.FontSize = settings.DateSize;
         // Keep a margin around the face even with a tall date and large digits.
         double height = settings.TimeSize;
@@ -231,6 +221,11 @@ public partial class MainWindow : Window
     {
         DateTime now = DateTime.Now;
 
+        if (useArtwork)
+        {
+            Artwork.Update(settings, now);
+            return;
+        }
         string time = now.ToString(settings.TwelveHour ? "hh:mm" : "HH:mm",
             System.Globalization.CultureInfo.InvariantCulture);
         if (settings.Font == "Dot Matrix") clock.Render(time);
@@ -263,9 +258,16 @@ public partial class MainWindow : Window
             _ => 0
         };
         Slide.Y = origin * (1 - p) * (1 - p);
-        double radius = activeStyle?.Radius ?? 22;
+        double radius = 22;
         Glass.CornerRadius = new CornerRadius(radius + (60 - radius) * (1 - p));
         Glass.Opacity = Math.Min(1, p * 4);
+        if (useArtwork)
+        {
+            // Preserve lettering and circular dials during the reveal.
+            Expansion.ScaleX = Expansion.ScaleY = 0.78 + 0.22 * progress;
+            Glass.Opacity = p;
+            Slide.Y *= 0.18;
+        }
         ClockContent.Opacity = Math.Clamp((p - 0.74) / 0.26, 0, 1);
     }
 

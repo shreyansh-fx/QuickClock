@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/clock.png" width="396" alt="QuickClock showing the date and a glowing dot-matrix clock">
-
 # QuickClock
 
 A click-through clock for Windows. Check the time without switching windows.
@@ -12,13 +10,15 @@ Windows x64 · Single executable · .NET runtime included
 
 </div>
 
+![Nine QuickClock faces at 09:41](docs/gallery.png)
+
 ## Your first minute
 
 1. Run **QuickClock.exe**. It starts quietly in the system tray. Check the hidden icons menu if you don't see the clock icon.
 2. Hold <kbd>Esc</kbd> and tap <kbd>&#96;</kbd> (backtick, usually below Esc). Repeat to hide the clock. You can also double-click the tray icon.
 3. Right-click the tray icon and choose **Settings**. The real clock updates as you change it. Close Settings to save.
 
-**Upgrading from v1?** Right-click the old tray icon, choose **Exit**, then replace the old executable and run the new one.
+**Upgrading?** Right-click the old tray icon, choose **Exit**, then replace the old executable and run the new one.
 
 ## Make it yours
 
@@ -28,9 +28,21 @@ Windows x64 · Single executable · .NET runtime included
   <img src="docs/styles.png" width="42%" alt="Customize clock with nine style previews and independent time and date sizes">
 </p>
 
-**Pick a starting point.** Open **Customize clock** and try Original, Retro LCD, Bauhaus, Terminal, Midnight, Sakura, Synthwave, Amber LED or Frost. Each comes with its own typeface and colors.
+**Choose a face in Customize clock.** Each preview shows the layout you get.
 
-**Fine-tune the type.** Pick an installed Windows font under **Time font** or switch back to Dot Matrix. Use **Time size** and **Date size** independently. The **Widget size** slider on the main page scales everything together from 50% to 200%. Choose 12-hour or 24-hour time there too.
+| Face | Design |
+| --- | --- |
+| Original | White dot matrix and a red colon on smoked glass |
+| Lock Screen | Large white numbers and a full date on a transparent background |
+| Flip | Four split-flap tiles with individual hinges |
+| Bauhaus | A working analog dial beside a digital readout |
+| Retro LCD | Seven-segment digits on an olive display |
+| Sakura | Handwritten time on scalloped paper with pink blossoms |
+| Synthwave | Chrome lettering over neon peaks and a striped sun |
+| Midnight | Italic numerals, a crescent moon and stars |
+| Boarding Pass | A perforated ticket with the date on its stub |
+
+**Fine-tune the type.** Pick an installed Windows font under **Time font** or choose Dot Matrix or Seven Segment. Use **Time size** and **Date size** independently. The **Widget size** slider on the main page scales everything together from 50% to 200%. Choose 12-hour or 24-hour time there too.
 
 **Choose a screen.** The display picker appears when Windows detects more than one screen. Choose one of nine positions or use **Move clock** to drag it across displays. Release the mouse to restore click-through. Press Esc to cancel a move.
 

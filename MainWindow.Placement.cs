@@ -12,7 +12,7 @@ public partial class MainWindow
     private bool moving;
     private bool dragging;
     private Vector grabOffset;
-    private Brush? restingRim;
+
 
     // Screen bounds and cursor coordinates share the same virtual desktop origin.
     // Convert both to WPF units, including negative coordinates left of the primary.
@@ -78,8 +78,10 @@ public partial class MainWindow
             SetWindowLong(hwnd, GWL_EXSTYLE, enabled
                 ? style & ~WS_EX_TRANSPARENT : style | WS_EX_TRANSPARENT);
         }
-        restingRim ??= Glass.BorderBrush;
-        Glass.BorderBrush = enabled ? Brushes.IndianRed : restingRim;
+
+        Glass.BorderBrush = enabled ? Brushes.IndianRed : useArtwork ? Brushes.Transparent : originalRim;
+        Glass.Background = enabled && useArtwork ? new SolidColorBrush(Color.FromArgb(12, 255, 255, 255))
+            : useArtwork ? Brushes.Transparent : originalGlass;
         Glass.Cursor = enabled ? Cursors.SizeAll : null;
         editor?.ShowMoveState(enabled);
         if (!enabled && !exiting) PlaceClock();

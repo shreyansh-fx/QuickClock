@@ -200,7 +200,7 @@
                     <Button Content="&#x2190;  Settings" Click="SwitchPage" HorizontalAlignment="Left" Padding="10,5"/>
                     <TextBlock Text="Clock styles" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold"/>
                 </Grid>
-                <UniformGrid x:Name="Themes" Columns="3" Rows="3" Margin="-2,0" Height="225"/>
+                <UniformGrid x:Name="Themes" Columns="3" Rows="3" Margin="-2,0" Height="255"/>
                 <TextBlock Text="Time font" FontWeight="SemiBold" Margin="0,12,0,6"/>
                 <ComboBox x:Name="Typeface" Height="36" MaxDropDownHeight="220"
                           AutomationProperties.Name="Time font" IsTextSearchEnabled="True">

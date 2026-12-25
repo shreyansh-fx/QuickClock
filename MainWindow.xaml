@@ -1,5 +1,6 @@
 <Window x:Class="QuickClock.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:local="clr-namespace:QuickClock"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="304" Height="152" Top="0" WindowStartupLocation="Manual"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
@@ -30,6 +31,8 @@
                     <GradientStop Color="#C91B1D25" Offset="1"/>
                 </LinearGradientBrush>
             </Border.Background>
+            <Grid>
+            <local:StyledFace x:Name="Artwork" Visibility="Collapsed"/>
             <StackPanel x:Name="ClockContent" Margin="17,0" VerticalAlignment="Center">
                 <Grid Margin="6,0,2,5">
                     <TextBlock x:Name="DateText" FontFamily="Consolas" FontSize="16"
@@ -53,6 +56,7 @@
                     <StackPanel x:Name="ClockDots" Orientation="Horizontal"/>
                 </Viewbox>
             </StackPanel>
+            </Grid>
         </Border>
     </Grid>
     </Viewbox>

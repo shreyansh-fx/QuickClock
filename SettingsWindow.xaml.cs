@@ -67,28 +67,9 @@ public partial class SettingsWindow : Window
         foreach (var style in ClockStyle.All)
         {
             var sample = new StackPanel();
-            var face = new Border
-            {
-                Background = style.Background, CornerRadius = new CornerRadius(style.Radius / 3),
-                Width = 104, Height = 39
-            };
-            if (style.Font == "Dot Matrix")
-            {
-                var dots = new StackPanel { Orientation = Orientation.Horizontal };
-                var matrix = new DotClock(dots);
-                matrix.SetColors(style);
-                matrix.Render("09:41");
-                face.Child = new Viewbox { Child = dots, Margin = new Thickness(11, 6, 11, 6) };
-            }
-            else
-            {
-                face.Child = new TextBlock
-                {
-                    Text = "09:41", FontSize = 24, FontWeight = style.Weight,
-                    Foreground = style.Foreground, FontFamily = new System.Windows.Media.FontFamily(style.Font),
-                    VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center
-                };
-            }
+            var artwork = new StyledFace();
+            artwork.Update(new ClockSettings(Theme: style.Name, Font: style.Font), new DateTime(2026, 6, 12, 9, 41, 0));
+            var face = new Viewbox { Width = 108, Height = 46, Child = artwork };
             sample.Children.Add(face);
             sample.Children.Add(new TextBlock
             {
