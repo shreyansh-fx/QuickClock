@@ -30,6 +30,8 @@ public partial class MainWindow : Window
 
     private const int WS_EX_TRANSPARENT = 0x20;
     private readonly DotClock clock;
+    private readonly System.Windows.Media.Brush originalGlass;
+    private ClockStyle? activeStyle;
     private bool requestedVisible;
     private bool exiting;
 
@@ -42,6 +44,7 @@ public partial class MainWindow : Window
     public MainWindow(bool preview = false)
     {
         InitializeComponent();
+        originalGlass = Glass.Background;
         this.preview = preview;
         settings = preview ? new() : ClockSettings.Load();
         clock = new DotClock(ClockDots);
@@ -173,12 +176,40 @@ public partial class MainWindow : Window
         PlaceClock();
 
         bool dots = settings.Font == "Dot Matrix";
-        ClockDots.Visibility = dots ? Visibility.Visible : Visibility.Collapsed;
+        ApplyStyle();
+        DotFace.Visibility = dots ? Visibility.Visible : Visibility.Collapsed;
         TextFace.Visibility = dots ? Visibility.Collapsed : Visibility.Visible;
         if (!dots && TimeText.FontFamily.Source != settings.Font)
             TimeText.FontFamily = new System.Windows.Media.FontFamily(settings.Font);
         UpdateClock();
     }
+    private void ApplyStyle()
+    {
+        var style = ClockStyle.Find(settings.Theme);
+        if (activeStyle != style)
+        {
+            activeStyle = style;
+            Glass.Background = style == ClockStyle.All[0] ? originalGlass : style.Background;
+            TimeText.Foreground = style.Foreground;
+            TimeText.FontWeight = style.Weight;
+            DateText.Foreground = Period.Foreground = style.Foreground;
+            DateText.Opacity = Period.Opacity = 0.84;
+            Indicator.Fill = style.Highlight;
+            Indicator.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = style.Highlight.Color, ShadowDepth = 0, BlurRadius = 10, Opacity = 1
+            };
+            clock.SetColors(style);
+            SetFrame((double)GetValue(ProgressProperty));
+        }
+
+        DateText.FontSize = settings.DateSize;
+        // Keep a margin around the face even with a tall date and large digits.
+        double height = settings.TimeSize;
+        TextFace.Height = DotFace.Height = height;
+        DotFace.Width = Math.Min(244, 240 * height / 70);
+    }
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
@@ -232,7 +263,8 @@ public partial class MainWindow : Window
             _ => 0
         };
         Slide.Y = origin * (1 - p) * (1 - p);
-        Glass.CornerRadius = new CornerRadius(22 + 38 * (1 - p));
+        double radius = activeStyle?.Radius ?? 22;
+        Glass.CornerRadius = new CornerRadius(radius + (60 - radius) * (1 - p));
         Glass.Opacity = Math.Min(1, p * 4);
         ClockContent.Opacity = Math.Clamp((p - 0.74) / 0.26, 0, 1);
     }
@@ -312,4 +344,3 @@ public partial class MainWindow : Window
         base.OnClosed(e);
     }
 }
-

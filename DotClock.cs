@@ -23,6 +23,9 @@ public sealed class DotClock
     };
 
     private readonly Ellipse[,] lights = new Ellipse[5, 35];
+    private readonly SolidColorBrush ink = new(Colors.WhiteSmoke);
+    private readonly SolidColorBrush accent = new(Color.FromRgb(255, 65, 72));
+    private readonly System.Windows.Media.Effects.DropShadowEffect[] glows = new System.Windows.Media.Effects.DropShadowEffect[5];
     private string previous = "";
 
     public DotClock(StackPanel panel)
@@ -36,7 +39,7 @@ public sealed class DotClock
             var on = new UniformGrid { Rows = 7, Columns = columns };
 
             // One glow per glyph. Unlit dots stay outside the effect.
-            on.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            on.Effect = glows[position] = new System.Windows.Media.Effects.DropShadowEffect
             {
                 ShadowDepth = 0,
                 Color = colon ? Colors.Red : Colors.White,
@@ -47,7 +50,7 @@ public sealed class DotClock
             for (int i = 0; i < columns * 7; i++)
             {
                 off.Children.Add(Dot(Brushes.Black, 0.32));
-                var light = Dot(colon ? new SolidColorBrush(Color.FromRgb(255, 65, 72)) : Brushes.WhiteSmoke,
+                var light = Dot(colon ? accent : ink,
                     colon && (i == 2 || i == 4) ? 1 : 0);
                 lights[position, i] = light;
                 on.Children.Add(light);
@@ -64,6 +67,14 @@ public sealed class DotClock
         Width = 6.5, Height = 6.5, Margin = new Thickness(1.75),
         Fill = fill, Opacity = opacity
     };
+
+    public void SetColors(ClockStyle style)
+    {
+        ink.Color = style.Foreground.Color;
+        accent.Color = style.Highlight.Color;
+        for (int i = 0; i < glows.Length; i++)
+            glows[i].Color = i == 2 ? accent.Color : ink.Color;
+    }
 
     public void Render(string time)
     {
@@ -85,4 +96,3 @@ public sealed class DotClock
         previous = time;
     }
 }
-

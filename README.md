@@ -20,19 +20,23 @@ Windows x64 · Single executable · .NET runtime included
 
 **Upgrading from v1?** Right-click the old tray icon, choose **Exit**, then replace the old executable and run the new one.
 
-## Place it anywhere
+## Make it yours
 
-<img align="right" src="docs/settings.png" width="286" alt="QuickClock preview with two monitors, nine positions, size slider, font samples and Replay">
+<p align="center">
+  <img src="docs/settings.png" width="42%" alt="Settings with display selection, placement, widget size, fonts and Replay">
+  &nbsp;&nbsp;
+  <img src="docs/styles.png" width="42%" alt="Customize clock with nine style previews and independent time and date sizes">
+</p>
+
+**Pick a starting point.** Open **Customize clock** and try Original, Retro LCD, Bauhaus, Terminal, Midnight, Sakura, Synthwave, Amber LED or Frost. Each comes with its own typeface and colors.
+
+**Fine-tune the type.** Pick an installed Windows font under **Time font** or switch back to Dot Matrix. Use **Time size** and **Date size** independently. The **Widget size** slider on the main page scales everything together from 50% to 200%. Choose 12-hour or 24-hour time there too.
 
 **Choose a screen.** The display picker appears when Windows detects more than one screen. Choose one of nine positions or use **Move clock** to drag it across displays. Release the mouse to restore click-through. Press Esc to cancel a move.
-
-**Make it readable.** Scale the clock from 50% to 200%, switch between 12-hour and 24-hour time, and try Dot Matrix, Segoe UI or Consolas.
 
 **Try Replay.** Top center drops in from above. Bottom center rises from below. Everywhere else, the clock opens in place. Replay runs the exit and entrance together, even in preview mode.
 
 **Start over.** Reset to defaults returns the clock to the top center of the primary display at 100% scale.
-
-<br clear="right">
 
 ## Under the hood
 

@@ -40,7 +40,7 @@
                     </TextBlock>
                     <TextBlock x:Name="Period" FontFamily="Consolas" FontSize="14" Foreground="#D0FFFFFF"
                                VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,17,0"/>
-                    <Ellipse Width="7" Height="7" HorizontalAlignment="Right" Fill="#FF4148">
+                    <Ellipse x:Name="Indicator" Width="7" Height="7" HorizontalAlignment="Right" Fill="#FF4148">
                         <Ellipse.Effect>
                             <DropShadowEffect ShadowDepth="0" Color="#FF232E" BlurRadius="10" Opacity="1"/>
                         </Ellipse.Effect>
@@ -49,7 +49,9 @@
                 <Viewbox x:Name="TextFace" Height="70" Visibility="Collapsed">
                     <TextBlock x:Name="TimeText" FontSize="64" Foreground="WhiteSmoke"/>
                 </Viewbox>
-                <StackPanel x:Name="ClockDots" Orientation="Horizontal" HorizontalAlignment="Center"/>
+                <Viewbox x:Name="DotFace" Height="70" Stretch="Fill" HorizontalAlignment="Center">
+                    <StackPanel x:Name="ClockDots" Orientation="Horizontal"/>
+                </Viewbox>
             </StackPanel>
         </Border>
     </Grid>

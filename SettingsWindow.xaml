@@ -113,6 +113,7 @@
         </Style>
     </Window.Resources>
     <Border BorderThickness="1" BorderBrush="#44444A" Background="#151518" CornerRadius="20" Padding="24,20">
+        <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel>
             <Grid MouseLeftButtonDown="DragHeader" Background="Transparent">
                 <Grid Width="38" Height="38" HorizontalAlignment="Left">
@@ -128,6 +129,7 @@
                         Padding="0" VerticalAlignment="Top" HorizontalAlignment="Right" Click="Finish" ToolTip="Close" AutomationProperties.Name="Close"/>
             </Grid>
             <Border Height="1" Background="#333338" Margin="0,14"/>
+            <StackPanel x:Name="PlacementPage">
             <StackPanel x:Name="DisplaySection">
                 <TextBlock Text="Display" FontWeight="SemiBold" Margin="0,0,0,6"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="104" Margin="-2,0,-2,12">
@@ -156,7 +158,7 @@
                 </Border>
             </Grid>
             <Grid Margin="0,12,0,2">
-                <TextBlock Text="Size" FontWeight="SemiBold"/>
+                <TextBlock Text="Widget size" FontWeight="SemiBold"/>
                 <TextBlock x:Name="Percent" FontFamily="Consolas" Foreground="#FF737A" HorizontalAlignment="Right"/>
             </Grid>
             <Slider x:Name="Scale" Minimum="50" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True"
@@ -191,6 +193,77 @@
                 <RadioButton Content="12 hour"/>
                 <RadioButton Content="24 hour"/>
             </UniformGrid>
+            <Button Content="Customize clock   &#x2192;" Click="SwitchPage" Margin="0,12,0,0"/>
+            </StackPanel>
+            <StackPanel x:Name="StylePage" Visibility="Collapsed">
+                <Grid Margin="0,0,0,8">
+                    <Button Content="&#x2190;  Settings" Click="SwitchPage" HorizontalAlignment="Left" Padding="10,5"/>
+                    <TextBlock Text="Clock styles" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                </Grid>
+                <UniformGrid x:Name="Themes" Columns="3" Rows="3" Margin="-2,0" Height="225"/>
+                <TextBlock Text="Time font" FontWeight="SemiBold" Margin="0,12,0,6"/>
+                <ComboBox x:Name="Typeface" Height="36" MaxDropDownHeight="220"
+                          AutomationProperties.Name="Time font" IsTextSearchEnabled="True">
+                    <ComboBox.Template>
+                        <ControlTemplate TargetType="ComboBox">
+                            <Grid>
+                                <ToggleButton Focusable="False" Cursor="Hand"
+                                              IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border Background="#29292E" CornerRadius="8"/>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                </ToggleButton>
+                                <TextBlock IsHitTestVisible="False" Text="{TemplateBinding Text}" VerticalAlignment="Center"
+                                           Foreground="White" Margin="12,0,36,0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock IsHitTestVisible="False" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets"
+                                           Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0"/>
+                                <Popup Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}"
+                                       AllowsTransparency="True" Focusable="False">
+                                    <Border Background="#28282E" Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                            CornerRadius="8" Padding="5">
+                                        <ScrollViewer MaxHeight="220" CanContentScroll="True">
+                                            <ItemsPresenter/>
+                                        </ScrollViewer>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </ControlTemplate>
+                    </ComboBox.Template>
+                    <ComboBox.ItemContainerStyle>
+                        <Style TargetType="ComboBoxItem">
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ComboBoxItem">
+                                        <Border x:Name="Row" Background="Transparent" Padding="8,6" CornerRadius="5">
+                                            <ContentPresenter/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsHighlighted" Value="True">
+                                                <Setter TargetName="Row" Property="Background" Value="#574049"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ComboBox.ItemContainerStyle>
+                </ComboBox>
+                <Grid Margin="0,12,0,0">
+                    <TextBlock Text="Time size" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="TimeLabel" FontFamily="Consolas" Foreground="#FF737A" HorizontalAlignment="Right"/>
+                </Grid>
+                <Slider x:Name="TimeSize" Minimum="40" Maximum="84" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True"
+                        IsMoveToPointEnabled="True" AutomationProperties.Name="Time size"/>
+                <Grid Margin="0,6,0,0">
+                    <TextBlock Text="Date size" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="DateLabel" FontFamily="Consolas" Foreground="#FF737A" HorizontalAlignment="Right"/>
+                </Grid>
+                <Slider x:Name="DateSize" Minimum="12" Maximum="20" TickFrequency="1" SmallChange="1" IsSnapToTickEnabled="True"
+                        IsMoveToPointEnabled="True" AutomationProperties.Name="Date size"/>
+            </StackPanel>
             <Border Height="1" Background="#333338" Margin="0,14,0,12"/>
             <Grid>
                 <Button Content="Reset to defaults" Padding="0,9" Background="Transparent" Foreground="#CCCCD3" HorizontalAlignment="Left" Click="Reset"/>
@@ -205,5 +278,6 @@
                         FontWeight="SemiBold" Click="Finish" IsDefault="True"/>
             </Grid>
         </StackPanel>
+        </ScrollViewer>
     </Border>
 </Window>
