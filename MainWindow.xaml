@@ -4,7 +4,8 @@
         Width="304" Height="152" Top="0" WindowStartupLocation="Manual"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False">
-    <Grid>
+    <Viewbox>
+      <Grid Width="304" Height="152">
         <Border x:Name="Glass" Width="280" Height="120" Margin="0,20,0,0"
                 VerticalAlignment="Top" CornerRadius="22" BorderThickness="1"
                 RenderTransformOrigin="0.5,0.5" Opacity="0">
@@ -37,17 +38,20 @@
                             <DropShadowEffect ShadowDepth="0" Color="White" BlurRadius="5" Opacity="0.14"/>
                         </TextBlock.Effect>
                     </TextBlock>
+                    <TextBlock x:Name="Period" FontFamily="Consolas" FontSize="14" Foreground="#D0FFFFFF"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,17,0"/>
                     <Ellipse Width="7" Height="7" HorizontalAlignment="Right" Fill="#FF4148">
                         <Ellipse.Effect>
                             <DropShadowEffect ShadowDepth="0" Color="#FF232E" BlurRadius="10" Opacity="1"/>
                         </Ellipse.Effect>
                     </Ellipse>
                 </Grid>
+                <Viewbox x:Name="TextFace" Height="70" Visibility="Collapsed">
+                    <TextBlock x:Name="TimeText" FontSize="64" Foreground="WhiteSmoke"/>
+                </Viewbox>
                 <StackPanel x:Name="ClockDots" Orientation="Horizontal" HorizontalAlignment="Center"/>
             </StackPanel>
         </Border>
     </Grid>
+    </Viewbox>
 </Window>
-
-
-

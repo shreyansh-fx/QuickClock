@@ -25,22 +25,35 @@ public partial class MainWindow : Window
     private const int WS_EX_APPWINDOW = 0x00040000;
 
     private readonly DispatcherTimer timer = new();
-    private readonly Forms.NotifyIcon trayIcon;
+    private readonly Forms.NotifyIcon? trayIcon;
     private readonly GlobalHotkey? hotkey;
 
     private const int WS_EX_TRANSPARENT = 0x20;
     private readonly DotClock clock;
     private bool requestedVisible;
+    private bool exiting;
 
     private DateTime displayedDate;
 
-    public MainWindow()
+    private readonly bool preview;
+    private ClockSettings settings;
+    private SettingsWindow? editor;
+
+    public MainWindow(bool preview = false)
     {
         InitializeComponent();
+        this.preview = preview;
+        settings = preview ? new() : ClockSettings.Load();
         clock = new DotClock(ClockDots);
         SetFrame(0);
+        Glass.MouseLeftButtonDown += StartDrag;
+        Glass.MouseMove += DragClock;
+        Glass.MouseLeftButtonUp += EndDrag;
+        Glass.LostMouseCapture += (_, _) => { if (dragging) SetMoveMode(false); };
         timer.Interval = TimeSpan.FromSeconds(1);
         timer.Tick += (sender, e) => UpdateClock();
+
+        if (preview) return;
 
         // System tray
         trayIcon = new Forms.NotifyIcon
@@ -59,6 +72,9 @@ public partial class MainWindow : Window
             (sender, e) => ToggleClock()
         );
 
+        trayIcon.ContextMenuStrip.Items.Add(
+            "Settings", null, (_, _) => OpenSettings());
+        trayIcon.ContextMenuStrip.Items.Add(new Forms.ToolStripSeparator());
         trayIcon.ContextMenuStrip.Items.Add(
             "Exit", null,
             (sender, e) => Close()
@@ -110,13 +126,59 @@ public partial class MainWindow : Window
         }
     }
 
-    private void CenterClock()
+    internal void OpenSettings()
     {
-        Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
+        if (editor != null)
+        {
+            editor.Activate();
+            return;
+        }
 
-        Top = 0;
+        bool restoreHidden = !requestedVisible;
+        if (restoreHidden) ToggleClock();
+        editor = new SettingsWindow(settings, preview);
+        editor.MoveRequested += SetMoveMode;
+        editor.ReplayRequested += ReplayClock;
+        editor.Changed += value =>
+        {
+            SetMoveMode(false);
+            settings = value;
+            if (!requestedVisible) ToggleClock();
+            else ApplySettings();
+        };
+        editor.Closed += (_, _) =>
+        {
+            SetMoveMode(false);
+            editor = null;
+            if (preview)
+            {
+                if (!exiting) Close();
+                return;
+            }
+            if (!exiting && restoreHidden && requestedVisible) ToggleClock();
+            try { settings.Save(); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show("Could not save settings. " + ex.Message, "QuickClock");
+            }
+        };
+        editor.Show();
     }
 
+    private void ApplySettings()
+    {
+        double scale = settings.Size / 100.0;
+        Width = 304 * scale;
+        Height = 152 * scale;
+        PlaceClock();
+
+        bool dots = settings.Font == "Dot Matrix";
+        ClockDots.Visibility = dots ? Visibility.Visible : Visibility.Collapsed;
+        TextFace.Visibility = dots ? Visibility.Collapsed : Visibility.Visible;
+        if (!dots && TimeText.FontFamily.Source != settings.Font)
+            TimeText.FontFamily = new System.Windows.Media.FontFamily(settings.Font);
+        UpdateClock();
+    }
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
@@ -131,19 +193,18 @@ public partial class MainWindow : Window
         style &= ~WS_EX_APPWINDOW;
 
         SetWindowLong(hwnd, GWL_EXSTYLE, style);
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged += DisplaysChanged;
     }
 
     private void UpdateClock()
     {
         DateTime now = DateTime.Now;
 
-        clock.Render(
-            now.ToString(
-                "HH:mm",
-                System.Globalization.CultureInfo.InvariantCulture
-            )
-        );
-
+        string time = now.ToString(settings.TwelveHour ? "hh:mm" : "HH:mm",
+            System.Globalization.CultureInfo.InvariantCulture);
+        if (settings.Font == "Dot Matrix") clock.Render(time);
+        else TimeText.Text = time;
+        Period.Text = settings.TwelveHour ? (now.Hour < 12 ? "AM" : "PM") : "";
         if (displayedDate != now.Date)
         {
             displayedDate = now.Date;
@@ -163,7 +224,14 @@ public partial class MainWindow : Window
         double stretch = progress * progress;
         Expansion.ScaleX = 0.086 + 0.914 * stretch;
         Expansion.ScaleY = 0.20 + 0.80 * progress;
-        Slide.Y = -80 * (1 - p) * (1 - p);
+        // Only the centered edge presets have a natural screen edge to emerge from.
+        double origin = settings.CustomX.HasValue ? 0 : settings.Position switch
+        {
+            1 => -80,
+            7 => 72,
+            _ => 0
+        };
+        Slide.Y = origin * (1 - p) * (1 - p);
         Glass.CornerRadius = new CornerRadius(22 + 38 * (1 - p));
         Glass.Opacity = Math.Min(1, p * 4);
         ClockContent.Opacity = Math.Clamp((p - 0.74) / 0.26, 0, 1);
@@ -171,32 +239,53 @@ public partial class MainWindow : Window
 
     private void ToggleClock()
     {
+        SetMoveMode(false);
         requestedVisible = !requestedVisible;
         if (requestedVisible)
         {
-            CenterClock();
-            UpdateClock();
+            ApplySettings();
             Show();
             timer.Start();
         }
 
+        AnimateClock(replay: false);
+    }
+
+    private void ReplayClock()
+    {
+        if (!requestedVisible)
+        {
+            ToggleClock();
+            return;
+        }
+        SetMoveMode(false);
+        AnimateClock(replay: true);
+    }
+
+    private void AnimateClock(bool replay)
+    {
+        // Replay uses the same frames without hiding the window between phases.
         double current = (double)GetValue(ProgressProperty);
         var motion = new DoubleAnimationUsingKeyFrames();
         motion.KeyFrames.Add(new LinearDoubleKeyFrame(current, TimeSpan.Zero));
-        if (requestedVisible)
-        {
-            motion.KeyFrames.Add(new SplineDoubleKeyFrame(1.018,
-                TimeSpan.FromMilliseconds(320), new KeySpline(0.24, 0.52, 0.30, 1)));
-            motion.KeyFrames.Add(new SplineDoubleKeyFrame(1,
-                TimeSpan.FromMilliseconds(450), new KeySpline(0.3, 0, 0.4, 1)));
-        }
-        else
+        if (!requestedVisible || replay)
         {
             motion.KeyFrames.Add(new SplineDoubleKeyFrame(0,
                 TimeSpan.FromMilliseconds(270), new KeySpline(0.42, 0, 0.66, 1)));
+        }
+        if (requestedVisible)
+        {
+            int start = replay ? 270 : 0;
+            motion.KeyFrames.Add(new SplineDoubleKeyFrame(1.018,
+                TimeSpan.FromMilliseconds(start + 320), new KeySpline(0.24, 0.52, 0.30, 1)));
+            motion.KeyFrames.Add(new SplineDoubleKeyFrame(1,
+                TimeSpan.FromMilliseconds(start + 450), new KeySpline(0.3, 0, 0.4, 1)));
+        }
+        else
+        {
             motion.Completed += (_, _) =>
             {
-                if (requestedVisible) return;
+                if (requestedVisible || exiting) return;
                 timer.Stop();
                 Hide();
             };
@@ -207,17 +296,20 @@ public partial class MainWindow : Window
     {
         timer.Stop();
 
+        exiting = true;
+        Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= DisplaysChanged;
         hotkey?.Dispose();
 
-        trayIcon.Visible = false;
-        trayIcon.ContextMenuStrip?.Dispose();
-        trayIcon.Icon?.Dispose();
-        trayIcon.Dispose();
+        editor?.Close();
+        if (trayIcon != null)
+        {
+            trayIcon.Visible = false;
+            trayIcon.ContextMenuStrip?.Dispose();
+            trayIcon.Icon?.Dispose();
+            trayIcon.Dispose();
+        }
 
         base.OnClosed(e);
     }
 }
-
-
-
 
